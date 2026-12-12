@@ -2,7 +2,12 @@
 
 This guide starts from zero. You need no knowledge of Python or batch files.
 
-There are **two ways** to get `PrismTool.exe`:
+**Simplest: download it.** Open the
+[Releases page](https://github.com/TheBUse91/nutanix-prism-central-export/releases/latest),
+download `PrismTool.exe` under *Assets*, and you are done. If Windows SmartScreen warns about an
+unknown publisher (the file is not signed), click **More info**, then **Run anyway**.
+
+If you prefer to build it yourself from the source code, there are **two ways**:
 
 - **Method A, on your Windows PC** (recommended): install Python once, then double-click
   `build_exe.bat` to make the executable.
@@ -148,7 +153,8 @@ a Windows machine lent by GitHub.
 on:
   workflow_dispatch:      # manual start with the "Run workflow" button
   push:
-    branches: [main]      # and automatically on every change to the main branch
+    branches: [main]      # automatically on every change to the main branch
+    tags: ["v*"]          # and on every version tag (v1.0.0…), which also publishes a Release
 jobs:
   build:
     runs-on: windows-latest          # on a recent Windows machine provided by GitHub
@@ -161,6 +167,8 @@ jobs:
         working-directory: prism-export
         run: ...
       - uses: actions/upload-artifact@v4   # 4. offer PrismTool.exe for download
+      - name: Publish release              # 5. on a version tag only: compute the SHA-256 and
+                                           #    create the GitHub Release with the .exe attached
 ```
 
 ---

@@ -27,8 +27,9 @@ The password is asked at every start and is **never saved**.
 
 ## Quick start (no Python knowledge needed)
 
-1. Build `PrismTool.exe` once (about 5 minutes, explained step by step):
-   see [docs/01-installation.md](docs/01-installation.md).
+1. Download `PrismTool.exe` from the
+   [**Releases** page](https://github.com/TheBUse91/nutanix-prism-central-export/releases/latest)
+   (under *Assets*). Prefer to build it yourself? See [docs/01-installation.md](docs/01-installation.md).
 2. Double-click `PrismTool.exe`.
 3. Answer the questions: Prism Central address, user name, password.
 4. Pick a menu option:
@@ -47,7 +48,7 @@ The password is asked at every start and is **never saved**.
   the `--api v3` option.
 - A **Prism Central account**. A read-only account (role *Prism Viewer*) is enough.
 - A **Windows PC** that can reach Prism Central on port **9440**.
-- To build the executable: **Python 3.9 or newer** (free; see the installation guide).
+- Only to build the executable yourself: **Python 3.9 or newer** (free; see the installation guide).
 
 ## Documentation
 
@@ -113,7 +114,9 @@ MIT, see [LICENSE](LICENSE). Unofficial project, not affiliated with Nutanix.
 L'outil est en **lecture seule** et ne modifie rien. Le mot de passe est demandé à chaque
 lancement et n'est jamais enregistré. Le menu de l'outil est en français.
 
-**Démarrage rapide** : installez Python (en cochant « Add python.exe to PATH »), téléchargez le
+**Démarrage rapide** : téléchargez `PrismTool.exe` sur la
+[page **Releases**](https://github.com/TheBUse91/nutanix-prism-central-export/releases/latest)
+et double-cliquez dessus. Pour le construire vous-même : installez Python (en cochant « Add python.exe to PATH »), téléchargez le
 code (bouton vert **Code** puis **Download ZIP**), double-cliquez sur
 `prism-export\build_exe.bat`, puis lancez `prism-export\dist\PrismTool.exe`. Le détail pas à pas
 est dans [docs/01-installation.md](docs/01-installation.md) (en anglais).
