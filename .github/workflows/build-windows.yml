@@ -1,0 +1,24 @@
+# Builds PrismTool.exe on a Windows runner. Expects the repo layout:
+#   prism-export/   (tool + build scripts)    prism-discovery/   (discovery script)
+name: Build Windows exe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        working-directory: prism-export
+        run: |
+          pip install -r requirements.txt -r ..\prism-discovery\requirements.txt pyinstaller
+          pyinstaller --noconfirm --onefile --console --name PrismTool --paths ..\prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import yaml prism_tool.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrismTool-windows
+          path: prism-export/dist/PrismTool.exe
