@@ -34,4 +34,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           Get-FileHash prism-export/dist/PrismTool.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  PrismTool.exe" } | Out-File -Encoding ascii PrismTool.exe.sha256
-          gh release create $env:GITHUB_REF_NAME prism-export/dist/PrismTool.exe PrismTool.exe.sha256 --title "PrismTool $env:GITHUB_REF_NAME" --notes-file .github/release-notes.md
+          # If the release was already created on the GitHub website, just attach the files to it.
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME prism-export/dist/PrismTool.exe PrismTool.exe.sha256 --clobber
+          } else {
+            gh release create $env:GITHUB_REF_NAME prism-export/dist/PrismTool.exe PrismTool.exe.sha256 --title "PrismTool $env:GITHUB_REF_NAME" --notes-file .github/release-notes.md
+          }
+          exit $LASTEXITCODE
