@@ -69,6 +69,7 @@ Written for people who have never used Python or a batch file.
 .
 ├── README.md                     ← this file
 ├── LICENSE                       ← MIT license
+├── VERSION                       ← version number; changing it publishes a new release
 ├── docs/                         ← documentation
 ├── .github/workflows/
 │   └── build-windows.yml         ← builds PrismTool.exe automatically on GitHub

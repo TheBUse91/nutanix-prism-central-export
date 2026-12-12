@@ -152,7 +152,9 @@ created, the same workflow also publishes a **GitHub Release** with `PrismTool.e
 SHA-256 checksum attached (release text: `.github/release-notes.md`). Two ways to do it:
 - on the GitHub website: **Releases** → **Draft a new release** → *Choose a tag*, type `v1.1.0`,
   *Create new tag* → **Publish release**. A few minutes later `PrismTool.exe` appears under *Assets*;
-- or with Git: `git tag v1.1.0` then `git push origin v1.1.0`.
+- or with Git: `git tag v1.1.0` then `git push origin v1.1.0`;
+- or simply change the `VERSION` file at the root of the repository to `1.1.0` and commit it to
+  `main`: the workflow sees that no release `v1.1.0` exists yet and creates it (with the tag).
 
 ### What `build-windows.yml` does
 
@@ -162,6 +164,7 @@ on:
   push:
     branches: [main]      # automatically on every change to the main branch
     tags: ["v*"]          # and on every version tag (v1.0.0…), which also publishes a Release
+                          # (a new number in the VERSION file on main publishes one too)
 jobs:
   build:
     runs-on: windows-latest          # on a recent Windows machine provided by GitHub
