@@ -147,6 +147,13 @@ a Windows machine lent by GitHub.
 4. After 2 to 4 minutes, click the finished run (green tick). At the bottom of the page, under
    **Artifacts**, download **PrismTool-windows**: a ZIP that contains `PrismTool.exe`.
 
+**Publishing a new version.** When a version tag whose name starts with `v` (e.g. `v1.1.0`) is
+created, the same workflow also publishes a **GitHub Release** with `PrismTool.exe` and its
+SHA-256 checksum attached (release text: `.github/release-notes.md`). Two ways to do it:
+- on the GitHub website: **Releases** → **Draft a new release** → *Choose a tag*, type `v1.1.0`,
+  *Create new tag* → **Publish release**. A few minutes later `PrismTool.exe` appears under *Assets*;
+- or with Git: `git tag v1.1.0` then `git push origin v1.1.0`.
+
 ### What `build-windows.yml` does
 
 ```yaml
