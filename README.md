@@ -58,7 +58,7 @@ Written for people who have never used Python or a batch file.
 
 | Document | What's inside |
 |---|---|
-| [01 – Installation](docs/01-installation.md) | Install Python, download the code, build `PrismTool.exe`, every line explained |
+| [01 – Installation](docs/01-installation.md) | Install Python, download the code, create the folders step by step, build `PrismTool.exe`, every line explained |
 | [02 – Usage](docs/02-usage.md) | The window, the command line, every option, the files produced |
 | [03 – Key concepts](docs/03-concepts.md) | REST APIs, JSON, paging, v3 vs v4 APIs, certificates: what you need to read the code |
 | [04 – The code explained](docs/04-code-explained.md) | Every file and every function, in plain words |

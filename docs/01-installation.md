@@ -73,6 +73,55 @@ Python is the language the tool is written in. You need it to *build* the execut
    Why: `build_exe.bat` first moves into its own folder, then reads `requirements.txt` there and
    looks for the discovery script one level up, in `..\prism-discovery`.
 
+   `build_exe.bat` checks this layout before doing anything else. If a file is not where it
+   should be, it prints `MISSING / MANQUANT :` followed by the full path it expected, and stops.
+
+### Step 2 (other way): create the folders by hand
+
+Use this if you cannot download the ZIP, or if you copy the files one by one (from a USB key,
+an e-mail, another PC…). Do the steps **in this order**.
+
+1. **Create the main folder.** Open File Explorer (Windows key + E), click **This PC**, then
+   **Local Disk (C:)**. Right-click an empty area → **New** → **Folder**, and name it
+   `PrismTool`. You now have `C:\PrismTool`.
+2. **Create the two sub-folders.** Open `C:\PrismTool` (double-click). Create two new folders
+   inside it the same way, named **exactly** (with the dash, no spaces, all lower case):
+   - `prism-export`
+   - `prism-discovery`
+3. **Fill `prism-discovery`.** Copy these 2 files into `C:\PrismTool\prism-discovery`:
+   `prism_discovery.py`, `requirements.txt` (the one from the `prism-discovery` folder of
+   the project).
+4. **Fill `prism-export`.** Copy these 7 files into `C:\PrismTool\prism-export`:
+   `build_exe.bat`, `prism_tool.py`, `prism_gui.py`, `pc_export.py`, `pc_stats.py`,
+   `requirements.txt` (the one from the `prism-export` folder of the project; the two
+   `requirements.txt` files are **different**, do not mix them up), and optionally `build_exe.sh`.
+5. **Check file extensions.** Windows hides extensions by default, and a file saved from a
+   browser can end up as `prism_tool.py.txt`. In File Explorer, open the **View** menu
+   → **Show** → tick **File name extensions**. Every file must end exactly in `.py`, `.txt` or
+   `.bat`.
+6. **Check the result.** Press the Windows key, type `cmd`, press Enter, and type:
+   ```
+   tree /f C:\PrismTool
+   ```
+   You must see:
+   ```
+   C:\PRISMTOOL
+   ├───prism-discovery
+   │       prism_discovery.py
+   │       requirements.txt
+   │
+   └───prism-export
+           build_exe.bat
+           build_exe.sh
+           pc_export.py
+           pc_stats.py
+           prism_gui.py
+           prism_tool.py
+           requirements.txt
+   ```
+   (`build_exe.sh` may be missing; everything else must be there.)
+7. Go on with step 3: double-click `C:\PrismTool\prism-export\build_exe.bat`.
+
 ### Step 3: build the executable
 
 1. Open the `prism-export` folder.
@@ -107,6 +156,17 @@ cd /d "%~dp0"
 ```
 Move into the folder that holds the `.bat` file (`%~dp0` means "this script's folder"), so the
 script works even when started from somewhere else.
+
+```bat
+for %%F in (prism_tool.py prism_gui.py pc_export.py pc_stats.py requirements.txt) do if not exist "%%F" set MISSING=1& echo MISSING / MANQUANT : %CD%\%%F
+for %%F in (prism_discovery.py requirements.txt) do if not exist "..\prism-discovery\%%F" set MISSING=1& echo MISSING / MANQUANT : %CD%\..\prism-discovery\%%F
+if defined MISSING ( ... goto :err )
+```
+Check the folder layout before starting. `for %%F in (…) do …` repeats the command for each file
+name in the list; `if not exist "file"` is true when that file is not there. Each missing file is
+printed with the full path where it was expected (`%CD%` is the current folder), and the
+variable `MISSING` is set. `if defined MISSING` then prints how the folders must be laid out
+(in English and French) and jumps to the error message.
 
 ```bat
 python -m venv .venv || goto :err
@@ -155,12 +215,15 @@ The options:
 
 ```bat
 echo OK: dist\PrismTool.exe
+pause
 goto :eof
 :err
 echo Build failed.
+pause
 exit /b 1
 ```
-Print the result. `goto :eof` ends the script when everything worked; otherwise the lines after
+Print the result. `pause` waits for a key press ("Press any key to continue…"), so the window
+does not close before you can read the result when you started it with a double-click. `goto :eof` ends the script when everything worked; otherwise the lines after
 `:err` print "Build failed." and return an error code.
 
 `build_exe.sh` does exactly the same on Linux and macOS. It makes `dist/PrismTool`, which does not

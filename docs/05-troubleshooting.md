@@ -6,6 +6,7 @@
 |---|---|
 | `'python' is not recognized…` or the Microsoft Store opens | Python is not installed or not in the PATH. Run the Python installer again, choose **Modify**, tick "Add Python to environment variables". Close and reopen the window. |
 | `Build failed.` right after `pip install` | The PC has no Internet access to download libraries, or a proxy blocks it. Try from another network, or use Method B (GitHub) in [01 – Installation](01-installation.md). |
+| `MISSING / MANQUANT : …` | A file is not where `build_exe.bat` expects it. The line shows the full expected path. Put the file there, or rebuild the folders with [01 – Installation, step 2](01-installation.md#step-2-other-way-create-the-folders-by-hand). |
 | `Could not open requirements file`, `No module named prism_discovery`, or `script 'prism_tool.py' not found` | The folders are not laid out as expected: `build_exe.bat` must be **inside** `prism-export`, and `prism-discovery` must be **next to** `prism-export`. Do not move any file out of its folder. Extract the ZIP again and follow the picture in [01 – Installation, step 2](01-installation.md#step-2-download-the-code). |
 | The new `.exe` still behaves like the old one, or `No module named PySide6` | Delete the `build`, `dist` and `.venv` folders in `prism-export`, then run `build_exe.bat` again. |
 | Antivirus blocks `PrismTool.exe` | Single-file executables made with PyInstaller are sometimes flagged by mistake. Build it yourself from the source, or ask your security team to allow it. |
