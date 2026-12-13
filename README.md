@@ -22,7 +22,7 @@ double-click it. No Python needed to run it.
 The tool is **read-only**: it never changes anything on Prism Central.
 The password is asked at every start and is **never saved**.
 
-> The tool's menu and the CPU/RAM workbook are in French (e.g. *Instantané* = Snapshot,
+> The tool's window and the CPU/RAM workbook are in French (e.g. *Instantané* = Snapshot,
 > *Historique* = History). Translations are given in the docs.
 
 ## Quick start (no Python knowledge needed)
@@ -31,16 +31,18 @@ The password is asked at every start and is **never saved**.
    [**Releases** page](https://github.com/TheBUse91/nutanix-prism-central-export/releases/latest)
    (under *Assets*). Prefer to build it yourself? See [docs/01-installation.md](docs/01-installation.md).
 2. Double-click `PrismTool.exe`.
-3. Answer the questions: Prism Central address, user name, password.
-4. Pick a menu option:
+3. In the connection window, type the Prism Central address, user name and password, then click
+   **Se connecter**.
+4. Click an action, then **▶ Lancer**:
    ```
-   1. Lister les API disponibles            → list available APIs
-   2. Exporter les données vers Excel        → export everything to Excel
-   3. Exporter certaines entités seulement   → export only some objects (e.g. vms,hosts)
-   4. Exporter la consommation CPU/RAM       → export CPU/RAM usage
-   5. Quitter                                → quit
+   🔎 Lister les API                → list available APIs
+   ⬇ Export Excel complet           → export everything to Excel
+   ☑ Export de certaines entités    → export only the object types you tick
+   📈 Consommation CPU / RAM        → export CPU/RAM usage
    ```
-5. The Excel file appears in the folder you started the tool from (usually next to the `.exe`).
+5. The file is saved in `Documents\PrismTool`; click **📄 Ouvrir le fichier** to open it.
+
+![PrismTool window](docs/images/main-window.png)
 
 ## Requirements
 
@@ -57,7 +59,7 @@ Written for people who have never used Python or a batch file.
 | Document | What's inside |
 |---|---|
 | [01 – Installation](docs/01-installation.md) | Install Python, download the code, build `PrismTool.exe`, every line explained |
-| [02 – Usage](docs/02-usage.md) | The menu, the command line, every option, the files produced |
+| [02 – Usage](docs/02-usage.md) | The window, the command line, every option, the files produced |
 | [03 – Key concepts](docs/03-concepts.md) | REST APIs, JSON, paging, v3 vs v4 APIs, certificates: what you need to read the code |
 | [04 – The code explained](docs/04-code-explained.md) | Every file and every function, in plain words |
 | [05 – Troubleshooting & FAQ](docs/05-troubleshooting.md) | Common error messages and how to fix them |
@@ -74,7 +76,8 @@ Written for people who have never used Python or a batch file.
 ├── .github/workflows/
 │   └── build-windows.yml         ← builds PrismTool.exe automatically on GitHub
 ├── prism-export/
-│   ├── prism_tool.py             ← entry point: the interactive menu
+│   ├── prism_tool.py             ← entry point (window, text menu or command line)
+│   ├── prism_gui.py              ← the window (PySide6)
 │   ├── pc_export.py              ← inventory export to Excel
 │   ├── pc_stats.py               ← CPU / RAM usage export to Excel
 │   ├── requirements.txt          ← Python libraries needed
@@ -91,7 +94,7 @@ Written for people who have never used Python or a batch file.
   written to disk or into the output files.
 - The Excel and JSON files the tool produces describe **your** infrastructure (names, IP
   addresses…). Do not publish them. The `.gitignore` file keeps them out of Git.
-- `--insecure` (or answering "yes" to the certificate question in the menu) turns off
+- `--insecure` (or the certificate box ticked in the connection window) turns off
   certificate checking. Use it only on a network you trust.
 
 ## License
@@ -113,13 +116,15 @@ MIT, see [LICENSE](LICENSE). Unofficial project, not affiliated with Nutanix.
   et un onglet *Historique* (moyenne et pic par jour, jusqu'à un an).
 
 L'outil est en **lecture seule** et ne modifie rien. Le mot de passe est demandé à chaque
-lancement et n'est jamais enregistré. Le menu de l'outil est en français.
+lancement et n'est jamais enregistré. L'outil s'ouvre dans une fenêtre en français (connexion,
+un bouton par action, ▶ Lancer, journal), les fichiers vont dans `Documents\PrismTool`.
 
 **Démarrage rapide** : téléchargez `PrismTool.exe` sur la
 [page **Releases**](https://github.com/TheBUse91/nutanix-prism-central-export/releases/latest)
 et double-cliquez dessus. Pour le construire vous-même : installez Python (en cochant « Add python.exe to PATH »), téléchargez le
 code (bouton vert **Code** puis **Download ZIP**), double-cliquez sur
-`prism-export\build_exe.bat`, puis lancez `prism-export\dist\PrismTool.exe`. Le détail pas à pas
+`prism-export\build_exe.bat` **sans le déplacer** (les dossiers `prism-export` et
+`prism-discovery` doivent rester côte à côte), puis lancez `prism-export\dist\PrismTool.exe`. Le détail pas à pas
 est dans [docs/01-installation.md](docs/01-installation.md) (en anglais).
 
 Licence MIT. Projet non officiel, sans lien avec Nutanix.

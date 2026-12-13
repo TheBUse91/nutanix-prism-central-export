@@ -1,33 +1,69 @@
 # 02 – Usage
 
-## 1. The interactive menu (easiest)
+## 1. The window (easiest)
 
-Double-click `PrismTool.exe` (or run `python prism_tool.py`). The tool asks, in French:
+Double-click `PrismTool.exe` (or run `python prism_tool.py`). The window is in French; the
+English meaning is given below.
 
-| Question (French) | Meaning | Default |
+### Step 1: connect
+
+![Connection window](images/connect.png)
+
+| Field (French) | Meaning | Default |
 |---|---|---|
-| Adresse de Prism Central (FQDN ou IP) | Prism Central name or IP address, e.g. `pc.example.local` | – |
+| Adresse | Prism Central name or IP address, e.g. `pc.example.local` | – |
 | Port | Network port of Prism Central | `9440` |
 | Utilisateur | User name | `admin` |
-| Mot de passe pour … | Password (nothing shows while you type, that is normal) | – |
-| Ignorer la vérification du certificat ? (O/n) | Skip the certificate check? Answer `o` (yes) if Prism Central uses its default self-signed certificate | yes |
+| Mot de passe | Password (dots show while you type, that is normal) | – |
+| Ignorer la vérification du certificat (auto-signé) | Skip the certificate check. Leave it **ticked** if Prism Central uses its default self-signed certificate | ticked |
 
-Press **Enter** to accept the default shown in `[brackets]`. Then the menu:
+Click **Se connecter** (connect). The tool checks the user name and password right away. If
+something is wrong, a message says what (*Identifiants refusés* = wrong user or password,
+*injoignable* = cannot reach Prism Central, *certificat* = certificate problem) and the
+connection window comes back with what you typed. **Annuler** (cancel) closes the tool.
 
-| Choice | What it does |
+### Step 2: pick an action and click ▶ Lancer
+
+![Main window](images/main-window.png)
+
+From top to bottom:
+
+| Part | What it does |
 |---|---|
-| **1** Lister les API disponibles | Discovery: tests every known API and saves `prism_discovery.json` |
-| **2** Exporter les données vers Excel | Exports every available object type to one workbook |
-| **3** Exporter certaines entités seulement | Same, for a list you type, e.g. `vms,clusters,hosts,subnets` |
-| **4** Exporter la consommation CPU/RAM | Asks: number of days of history (`365`), step day `j` or hour `h`, levels (`cluster,host,vm`) |
-| **5** Quitter | Quit |
+| 🟢 *Connecté à …* | Which Prism Central and user you are connected to. **Changer de connexion** opens the connection window again. |
+| *Dossier de sortie* | Folder where the files are saved. Default: `Documents\PrismTool` (created if needed). **Changer…** picks another folder. |
+| The four action buttons | Pick what to do (the chosen one is blue). Its options appear just below. |
+| **▶ Lancer** | Start the chosen action. While it runs, the button shows *⏳ En cours…* and the other buttons are greyed out. |
+| **📄 Ouvrir le fichier** | Open the file just produced (in Excel, for example). |
+| **📂 Ouvrir le dossier** | Open the output folder in Windows Explorer. |
+| Log (dark box) | What the tool is doing, line by line, with progress. **Effacer le journal** clears it. |
+| Bottom line | *Terminé* (done, in green) with the file name, or *Erreur* (in red) with the reason. |
 
-After each export the menu comes back, so you can run several exports with one login.
-If something fails, the error is shown and the menu stays open.
+The four actions:
+
+| Button (French) | What it does | Options |
+|---|---|---|
+| **🔎 Lister les API** | Discovery: tests every known API and saves a JSON file `prism_discovery_<host>_<date>.json`; the table is shown in the log | *Lire la liste des API v4 sur developers.nutanix.com*: read the official API list online (untick to use the list built into the tool) |
+| **⬇ Export Excel complet** | Exports every available object type to one workbook `prism_export_<host>_<date>.xlsx` | *Toutes les colonnes*: every field instead of the chosen columns (`--raw`). *Enregistrer aussi les données brutes en JSON*: also save the raw answers (`--json`) |
+| **☑ Export de certaines entités** | Same, only for the object types you tick | One check box per type (VMs, Clusters, Hosts, Subnets are ticked by default). *Tout cocher* / *Tout décocher* = tick / untick all |
+| **📈 Consommation CPU / RAM** | CPU/RAM workbook `prism_cpu_ram_<host>_<date>.xlsx` (see `stats` below) | *Historique*: 7 days to 1 year (`1 a`). *Pas*: one row *par jour* (per day) or *par heure* (per hour). *Niveaux*: Clusters, Hosts, VMs |
+
+![Export of some object types](images/export-some.png)
+
+![CPU / RAM options](images/cpu-ram.png)
+
+You can run as many actions as you like with one connection. Closing the window while an
+action runs asks for confirmation.
+
+### The former text menu
+
+`PrismTool console` (typed in a `cmd` window opened in the folder of `PrismTool.exe`) opens the
+text menu of version 1.0, which asks the same questions in the console.
 
 ## 2. The command line (for scripts and scheduled tasks)
 
-Open `cmd` in the folder of `PrismTool.exe` and type one of:
+Open `cmd` in the folder of `PrismTool.exe` and type one of (the text appears in that
+`cmd` window; files are saved in the current folder unless you give `--out`):
 
 ```
 PrismTool discover --host pc.example.local -u admin --insecure

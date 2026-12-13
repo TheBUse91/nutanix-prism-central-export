@@ -2,8 +2,9 @@
 """
 Prism Tool: one entry point (and one executable) for discovery + Excel export.
 
-Double-click the executable (or run without arguments) for an interactive menu that
-asks for Prism Central, user and password once.
+Double-click the executable (or run without arguments) for the window (same look as
+PrismViz): a connection dialog, then one button per action and a log.
+`PrismTool console` opens the former text menu in a console.
 
 Command line use is also possible:
   prism_tool discover --host pc.example.local -u admin --insecure
@@ -94,11 +95,44 @@ def interactive() -> int:
                 print(f"\nErreur : {e.code}")
 
 
+def _attach_console() -> bool:
+    """The Windows exe is built without a console (--windowed). For command-line use,
+    write to the console it was started from, or open a new one. True if a new one was opened."""
+    if os.name != "nt" or not FROZEN or sys.stdout is not None:
+        return False
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    new = False
+    if not k32.AttachConsole(-1):  # -1 = the parent process's console (cmd / PowerShell)
+        k32.AllocConsole()
+        new = True
+    sys.stdout = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
+    sys.stderr = sys.stdout
+    sys.stdin = open("CONIN$", "r", encoding="utf-8", errors="replace")
+    return new
+
+
+def gui() -> int:
+    try:
+        import prism_gui
+    except ImportError as e:  # PySide6 missing (script run from source): text menu instead
+        print(f"Interface graphique indisponible ({e.name}) : menu texte.")
+        return interactive()
+    return prism_gui.main(APP_DIR)
+
+
+NEW_CONSOLE = False
+
+
 def main() -> int:
+    global NEW_CONSOLE
     args = sys.argv[1:]
     if not args:
-        return interactive()
+        return gui()
+    NEW_CONSOLE = _attach_console()
     cmd, rest = args[0], args[1:]
+    if cmd in ("console", "menu"):
+        return interactive()
     if cmd == "discover":
         return prism_discovery.main(rest)
     if cmd == "export":
@@ -122,6 +156,6 @@ if __name__ == "__main__":
     except Exception as e:  # show the error instead of a window that closes at once
         print(f"\nErreur inattendue : {e!r}")
         code = 1
-    if FROZEN and len(sys.argv) == 1:
+    if NEW_CONSOLE:  # console opened by us: keep it visible until the user reads it
         input("\nAppuyez sur Entrée pour fermer…")
     sys.exit(code)

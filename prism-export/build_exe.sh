@@ -4,6 +4,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 python3 -m venv .venv && . .venv/bin/activate
 pip install -q -r requirements.txt -r ../prism-discovery/requirements.txt pyinstaller
-pyinstaller --noconfirm --onefile --console --name PrismTool \
-  --paths ../prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import yaml prism_tool.py
+pyinstaller --noconfirm --onefile --windowed --name PrismTool \
+  --paths ../prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import prism_gui --hidden-import yaml prism_tool.py
 echo "OK: dist/PrismTool"

@@ -7,7 +7,11 @@ first if words like *endpoint*, *JSON* or *paging* are new to you.
 
 ```
                  ┌──────────────────────┐
-  double-click → │  prism_tool.py       │  menu, asks host / user / password once
+  double-click → │  prism_tool.py       │  start: window, text menu or command line
+                 └──────────┬───────────┘
+                            ▼
+                 ┌──────────────────────┐
+                 │  prism_gui.py        │  the window: connection, action buttons, log
                  └──────────┬───────────┘
           ┌─────────────────┼──────────────────────┐
           ▼                 ▼                      ▼
@@ -18,18 +22,19 @@ first if words like *endpoint*, *JSON* or *paging* are new to you.
                      (PrismClient, fetch_v4, write_sheet…)
 ```
 
-- **`prism_tool.py`** only asks questions and calls the three other scripts.
+- **`prism_tool.py`** decides how the tool starts. **`prism_gui.py`** draws the window and calls
+  the three working scripts; it does no Prism Central work itself.
 - **`pc_export.py`** holds the shared building blocks (HTTP client, paging, Excel writing).
   **`pc_stats.py`** imports them.
 - **`prism_discovery.py`** is independent (it has its own small HTTP client) and only writes JSON.
 
 Each of the three working scripts has a `main(argv)` function. `argv` is the list of options,
-like `["--host", "pc.example.local", "--insecure"]`. That is how the menu calls them, and how
+like `["--host", "pc.example.local", "--insecure"]`. That is how the window calls them, and how
 they can be run on their own from the command line.
 
 ---
 
-## `prism-export/prism_tool.py` – the menu
+## `prism-export/prism_tool.py` – the starting point
 
 | Part | What it does |
 |---|---|
@@ -38,9 +43,35 @@ they can be run on their own from the command line.
 | `DISCOVERY_ERRORS` | Turns the discovery exit codes 2, 3, 4 into French messages. |
 | `_ask(prompt, default)` | Asks a question; Enter alone returns the default. |
 | `_yes(prompt, default)` | Asks a yes/no question; accepts `o`, `oui`, `y`, `yes`. |
-| `interactive()` | Asks host, port, user, password and the certificate question **once**. Puts the password in the environment variables `PC_PASSWORD` and `PRISM_PASSWORD` (only for this running program, never on disk, never on a command line). Then loops on the menu and calls `prism_discovery.main`, `pc_export.main` or `pc_stats.main` with the right options. A `SystemExit` raised by a script (fatal error) is caught so the menu stays open. |
-| `main()` | No options → `interactive()`. Otherwise the first word picks the tool: `discover`, `export` or `stats`, and the rest is passed on. |
-| `if __name__ == "__main__":` | Runs `main()`, turns Ctrl+C and unexpected errors into readable messages and, for the `.exe` started by double-click, waits for Enter so the window does not close before you can read it. |
+| `interactive()` | The former text menu (`PrismTool console`). Asks host, port, user, password and the certificate question **once**. Puts the password in the environment variables `PC_PASSWORD` and `PRISM_PASSWORD` (only for this running program, never on disk, never on a command line). Then loops on the menu and calls `prism_discovery.main`, `pc_export.main` or `pc_stats.main` with the right options. A `SystemExit` raised by a script (fatal error) is caught so the menu stays open. |
+| `_attach_console()` | The `.exe` is built without a console (`--windowed`), so it has nowhere to print text. For the command line, this function (Windows only, `.exe` only) connects to the `cmd` window it was started from (`AttachConsole`), or opens a new one (`AllocConsole`), and points `print` and `input` at it (`CONOUT$` / `CONIN$`). Returns `True` when it had to open a new console. |
+| `gui()` | Imports `prism_gui` and opens the window. If PySide6 is not installed (script run with Python without it), falls back to the text menu. |
+| `main()` | No options → `gui()`. Otherwise attaches a console, then the first word picks: `console` (or `menu`) for the text menu, `discover`, `export` or `stats`, and the rest is passed on. |
+| `if __name__ == "__main__":` | Runs `main()`, turns Ctrl+C and unexpected errors into readable messages and, when the tool opened a new console, waits for Enter so it does not close before you can read it. |
+
+---
+
+## `prism-export/prism_gui.py` – the window
+
+Written with **PySide6** (Qt for Python). A Qt program is made of *widgets* (window, button,
+check box, text box) placed in *layouts* (`QHBoxLayout` = in a row, `QVBoxLayout` = in a column,
+`QGridLayout` = in a grid). A click emits a *signal*, which is *connected* to a function.
+
+| Part | What it does |
+|---|---|
+| `DARK` | The look, written as a *style sheet* (same idea as CSS for web pages): dark background, rounded buttons, blue for the chosen button, green for ▶ Lancer. Same colours as the sister project PrismViz. |
+| `HISTORY` | The history buttons of the CPU/RAM action and their number of days. |
+| `class ConnectDialog` | The connection window: address, port, user, password (`EchoMode.Password` shows dots), the certificate box, and the *Se connecter* / *Annuler* buttons. `values()` returns what was typed as a dictionary. `previous` refills the fields after an error. |
+| `check_connection(vals)` | Calls `GET /api/nutanix/v3/users/me` (reusing `pc_export.PrismClient`) to test the login, and returns `None` when it works or a French message for: certificate error, Prism Central unreachable, wrong password (HTTP 401), other HTTP error. |
+| `class _Stream` | A fake file. While an action runs, `sys.stdout` and `sys.stderr` (where `print` writes) are replaced by it, so every line printed by the scripts is sent to the log instead. |
+| `class Job` | Runs one script's `main(argv)` in a **thread** (a second line of work in the same program), so the window keeps responding during a long export. Its `output` signal carries the printed text; its `finished` signal carries the exit code and the error message, if any. A `SystemExit` (fatal error from a script) or any other exception is caught and reported instead of closing the program. |
+| `class MainWindow` | The main window. `_build_ui()` places the widgets. `_page_discover()`, `_page_export_all()`, `_page_export_some()`, `_page_stats()` build the options of each action; a `QStackedWidget` shows only the one of the chosen action (`set_action`). |
+| `MainWindow.build_command()` | Turns the chosen action and its options into `(function, argv, output file)`, e.g. `pc_stats.main` with `--days 30 --interval 3600 --levels cluster,host --out …`. The output name is built by `_out_path()`: `<prefix>_<host>_<date>_<time>` in the output folder. |
+| `MainWindow.run_action()` | Puts the password in `PC_PASSWORD` / `PRISM_PASSWORD` (memory only), greys out the buttons (`_set_busy`), creates a `QThread`, moves the `Job` into it and starts it. |
+| `MainWindow._append(text)` | Adds text to the log. A `\r` ("carriage return") in the text means "rewrite the current line": the scripts use it for progress counters (`- VMs: 300/412`), so the log shows one updating line instead of hundreds. |
+| `MainWindow._on_finished(code, err)` | Stops the thread, re-enables the buttons and shows *Terminé* (green, with the file name, and enables *Ouvrir le fichier*) or *Erreur* (red). |
+| `_open_path()`, `default_output_dir()` | Open a file or folder with the program Windows associates with it (`os.startfile`); default output folder `Documents\PrismTool`. |
+| `ask_connection()`, `main(app_dir)` | Show the connection window until the login works (or *Annuler*), then the main window. `main` also replaces a missing `sys.stdout` (the `.exe` has no console) so a stray `print` cannot crash the program. |
 
 ---
 
@@ -233,7 +264,8 @@ The Prism Central "cluster" itself is removed from the cluster list (it has no u
 |---|---|
 | Add a column to the VM sheet | `pc_export.py`, `V4_APIS["VMs"]["columns"]`: add `("My title", "dotted.path")`. Run once with `--raw --only vms` to see every available path. |
 | Export a new object type | Add an entry to `V4_APIS` (and/or `V3_APIS`) with its `path`. |
-| Change the menu text or defaults | `prism_tool.py`, function `interactive()`. |
+| Change a label, a default or the colours of the window | `prism_gui.py`: `ACTIONS`, the `_page_…()` functions, `HISTORY`, `DARK`. |
+| Change the text menu (`PrismTool console`) | `prism_tool.py`, function `interactive()`. |
 | Add a CPU/RAM metric | `pc_stats.py`: the constants at the top, `SNAP_HEADERS` / `HIST_HEADERS`, and the `add()` function. |
 | Rebuild the `.exe` after a change | Delete `build` and `dist`, run `build_exe.bat` again. |
 

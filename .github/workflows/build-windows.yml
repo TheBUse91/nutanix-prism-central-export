@@ -24,7 +24,7 @@ jobs:
         working-directory: prism-export
         run: |
           pip install -r requirements.txt -r ..\prism-discovery\requirements.txt pyinstaller
-          pyinstaller --noconfirm --onefile --console --name PrismTool --paths ..\prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import yaml prism_tool.py
+          pyinstaller --noconfirm --onefile --windowed --name PrismTool --paths ..\prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import prism_gui --hidden-import yaml prism_tool.py
       - uses: actions/upload-artifact@v4
         with:
           name: PrismTool-windows

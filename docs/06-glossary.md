@@ -28,11 +28,13 @@
 | **pip** | The tool that installs Python libraries. |
 | **ppm** | Parts per million; 10,000 ppm = 1 %. |
 | **Prism Central** | Nutanix's central management console for several clusters. |
+| **PySide6 / Qt** | Qt is a toolkit for desktop windows (buttons, lists, check boxes); PySide6 is how Python uses it. It draws PrismTool's window. |
 | **PyInstaller** | The tool that packs Python scripts and Python itself into one `.exe`. |
 | **PyYAML** | The Python library that reads YAML files. |
 | **requests** | The Python library that sends HTTP requests. |
 | **REST** | A common style of web API: URLs for things, HTTP methods for actions. |
 | **Self-signed certificate** | A certificate the server made for itself; not trusted by default. |
+| **Thread** | A second line of work inside the same program. The window runs each action in a thread so it never freezes. |
 | **Virtual environment (`.venv`)** | A private copy of Python for one project, so its libraries don't mix with others. |
 | **VM** | Virtual machine. |
 | **YAML** | A text format, easier to read than JSON, used for the OpenAPI specs. |

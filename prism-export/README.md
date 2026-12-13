@@ -68,10 +68,14 @@ same script works across PC versions and with read-only accounts.
 
 ## Executable (discovery + export in one tool)
 `prism_tool.py` is the single entry point. Run without arguments (or double-click
-the executable) for a French menu that asks host, user and password once, then
-offers: 1) list available APIs (calls `../prism-discovery/prism_discovery.py`),
-2) export everything to Excel, 3) export selected entities.
-Command line also works: `PrismTool discover ...` / `PrismTool export ...`.
+the executable) to open the **window** (same look as PrismViz, `prism_gui.py`, PySide6):
+a connection dialog (address, port, user, password, self-signed certificate), then a dark
+window with one button per action (🔎 Lister les API, ⬇ Export Excel complet,
+☑ Export de certaines entités, 📈 Consommation CPU / RAM), the options of that action,
+**▶ Lancer**, a log, and buttons to open the produced file or its folder. Files go to
+`Documents\PrismTool` by default (changeable). Screenshots: `../docs/images/`.
+`PrismTool console` opens the former text menu. Command line also works:
+`PrismTool discover ...` / `PrismTool export ...` / `PrismTool stats ...`.
 
 Build (PyInstaller, one file, must be built on the target OS):
 - Windows: `build_exe.bat` → `dist\PrismTool.exe`
@@ -79,7 +83,7 @@ Build (PyInstaller, one file, must be built on the target OS):
 
 Both folders `prism-export/` and `prism-discovery/` must sit side by side when building.
 
-## Consommation CPU / RAM (`pc_stats.py`, menu option 4)
+## Consommation CPU / RAM (`pc_stats.py`, button 📈 in the window)
 Exporte la consommation CPU et RAM des **clusters, hôtes et VM** dans un classeur :
 - **Instantané** : valeur la plus récente (dernière heure, pas de 5 min) par cluster, hôte et VM.
 - **Historique** : une ligne par jour (par défaut) et par élément sur 365 jours, avec la moyenne

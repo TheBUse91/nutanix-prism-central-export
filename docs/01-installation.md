@@ -41,21 +41,51 @@ Python is the language the tool is written in. You need it to *build* the execut
 ### Step 2: download the code
 
 1. On the project's GitHub page, click the green **Code** button, then **Download ZIP**.
-2. Right-click the downloaded ZIP file, then **Extract All…**. Pick for example `C:\PrismTool`.
-3. You must end up with two folders **side by side**: `prism-export` and `prism-discovery`.
-   This matters: the build looks for one from the other.
+2. Right-click the downloaded ZIP file, then **Extract All…**. Pick a **short** path, for
+   example `C:\PrismTool` (very long paths can make the build fail).
+3. Check the folders. **This is the most common cause of a failed build**: the files must stay
+   exactly where they are in the ZIP. Do not move `build_exe.bat` or any `.py` file.
+
+   ✅ **Correct**: the two folders `prism-export` and `prism-discovery` are **side by side**, and
+   `build_exe.bat` is **inside** `prism-export`:
+
+   ```
+   C:\PrismTool\nutanix-prism-central-export-main\     ← folder created by "Extract All"
+   ├── prism-discovery\
+   │   ├── prism_discovery.py
+   │   └── requirements.txt
+   └── prism-export\
+       ├── build_exe.bat           ← double-click this one
+       ├── prism_tool.py
+       ├── prism_gui.py
+       ├── pc_export.py
+       ├── pc_stats.py
+       └── requirements.txt
+   ```
+   (The ZIP also holds `docs`, `README.md`, etc. They are not needed for the build.)
+
+   ❌ **Wrong**, the build fails:
+   - `build_exe.bat` copied to `C:\PrismTool\` directly, or next to the `prism-export` folder
+     instead of inside it;
+   - the `.py` files of `prism-export` copied loose into another folder;
+   - only `prism-export` copied, without `prism-discovery` next to it.
+
+   Why: `build_exe.bat` first moves into its own folder, then reads `requirements.txt` there and
+   looks for the discovery script one level up, in `..\prism-discovery`.
 
 ### Step 3: build the executable
 
 1. Open the `prism-export` folder.
 2. Double-click **`build_exe.bat`**.
-3. A black window opens and shows a lot of text for 1 to 3 minutes (the PC needs Internet access
-   to download the libraries).
+3. A black window opens and shows a lot of text for 2 to 5 minutes (the PC needs Internet access
+   to download the libraries; PySide6, the window library, is a large download).
 4. At the end you read `OK: dist\PrismTool.exe`.
-5. The executable is in `prism-export\dist\PrismTool.exe`. Copy it wherever you like.
+5. The executable is in `prism-export\dist\PrismTool.exe` (about 60 to 80 MB, because it
+   carries Python and the window library). Copy it wherever you like.
 
-> **After updating the code**, delete the `build` and `dist` folders inside `prism-export`
-> before running `build_exe.bat` again, so the build starts clean.
+> **After updating the code**, delete the `build`, `dist` **and `.venv`** folders inside
+> `prism-export` before running `build_exe.bat` again, so the build starts clean and installs
+> any new library (for example PySide6 when you update from version 1.0).
 
 ### What `build_exe.bat` does, line by line
 
@@ -103,23 +133,25 @@ Install the libraries listed in both `requirements.txt` files:
 - `requests`: sends HTTP requests to Prism Central;
 - `openpyxl`: writes Excel files;
 - `PyYAML`: reads the API descriptions downloaded by the discovery step;
+- `PySide6`: draws the window (buttons, check boxes, log). It is the Python version of **Qt**,
+  a widely used toolkit for desktop windows;
 
 plus **PyInstaller**, which turns Python scripts into a single `.exe`.
 
 ```bat
-pyinstaller --noconfirm --onefile --console --name PrismTool ^
-  --paths ..\prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import yaml ^
+pyinstaller --noconfirm --onefile --windowed --name PrismTool ^
+  --paths ..\prism-discovery --hidden-import prism_discovery --hidden-import pc_stats --hidden-import prism_gui --hidden-import yaml ^
   prism_tool.py || goto :err
 ```
 Build the executable. A `^` at the end of a line means "the command goes on on the next line".
 The options:
 - `--noconfirm`: overwrite an older build without asking;
 - `--onefile`: make **one single** `.exe` that contains Python and every library;
-- `--console`: the tool runs in a text window (it asks questions on the keyboard);
+- `--windowed`: the tool opens its own window, with no black text window behind it;
 - `--name PrismTool`: name of the file produced;
 - `--paths ..\prism-discovery`: where to find the discovery script, which lives in the other folder;
 - `--hidden-import ...`: force PyInstaller to include modules it would not detect on its own;
-- `prism_tool.py`: the starting script (the menu).
+- `prism_tool.py`: the starting script (it opens the window, or runs a command-line option).
 
 ```bat
 echo OK: dist\PrismTool.exe
@@ -192,5 +224,6 @@ If Python is installed you can also run the scripts directly, from a `cmd` windo
 python -m pip install -r requirements.txt -r ..\prism-discovery\requirements.txt
 python prism_tool.py
 ```
+This opens the same window as the `.exe`.
 
 Next: [02 – Usage](02-usage.md).
